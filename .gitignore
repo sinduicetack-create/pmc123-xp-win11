@@ -1,0 +1,53 @@
+# 原版媒體、產品金鑰與本機安裝資料
+*.iso
+*.bin
+*.cue
+*.img
+*.mdf
+*.mds
+*.sub
+*.ccd
+*.heic
+*.vbox*
+*.vdi
+*.vhd
+*.vhdx
+*.vmdk
+
+# 第三代的本機安裝與存檔
+/ID_PM3JP.DAT
+/INST.FPA
+/PM3*.FPA
+/PM3*.SAV
+/PM3WIN.EXE
+/PM3WIN-4K.exe
+/PMMIDI.DLL
+/UNINST.EXE
+/README.TXT
+/MIDI/
+/MOVIE/
+
+# 第三代搬移後的安裝資料夾
+/PM3WIN/*
+!/PM3WIN/Start-PM3-4K.ps1
+!/PM3WIN/PmcPm3Launcher.cs
+
+# 第二代的本機安裝檔和存檔
+/PM2WIN/*
+!/PM2WIN/PmcPm2Launcher.cs
+
+# 第一代的本機安裝檔、相容執行檔和存檔
+/PM1/*
+!/PM1/PmcPm1Launcher.cs
+
+# Generated programs, libraries, archives, logs, and local saves
+*.[eE][xX][eE]
+*.[dD][lL][lL]
+*.[gG][nN][xX]
+*.[sS][aA][vV]
+*.[fF][pP][aA]
+*.zip
+*.7z
+*.log
+*.tmp
+/PMC123-Portable/
