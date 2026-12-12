@@ -11,10 +11,10 @@ internal static class PmcPm3Launcher
     {
         try
         {
-            if (args.Length > 1 || (args.Length == 1 && args[0] != "--intro"))
-                throw new ArgumentException("不支援的啟動參數。請使用 --intro 播放完整開場。");
+            if (args.Length > 1 || (args.Length == 1 && args[0] != "--intro" && args[0] != "--skip-intro"))
+                throw new ArgumentException("不支援的啟動參數。預設播放完整開場；如需跳過，請使用 --skip-intro。");
 
-            bool intro = args.Length == 1;
+            bool intro = args.Length == 0 || args[0] == "--intro";
             if (Process.GetProcessesByName("PM3WIN").Length != 0 ||
                 Process.GetProcessesByName("PM3WIN-4K").Length != 0 ||
                 Process.GetProcessesByName("PM3WIN-Quick").Length != 0)
@@ -26,7 +26,7 @@ internal static class PmcPm3Launcher
             string executable = intro ? "PM3WIN-4K.exe" : "PM3WIN-Quick.exe";
             string compatibleGame = Path.Combine(game, ".pm3-compat", executable);
             if (intro && !File.Exists(Path.Combine(game, @"MOVIE\PM3OP.AVI")))
-                throw new FileNotFoundException(@"找不到原版開場影片 MOVIE\PM3OP.AVI。");
+                throw new FileNotFoundException(@"找不到原版開場影片 MOVIE\PM3OP.AVI。請用原版光碟或映像重新建立，或加 --skip-intro 直接進入標題。");
             if (!File.Exists(compatibleGame))
                 throw new FileNotFoundException("請先執行 Start-PM3-4K.ps1 建立相容版。");
 

@@ -4,7 +4,7 @@
 
 一代執行 PM1\Start-PM1.exe。存檔在 PM1\Save。
 二代執行 PM2WIN\Start-PM2.exe。GNX 存檔在 PM2WIN。遊戲期間會借用一個空閒的磁碟代號。
-三代執行 PM3WIN\Start-PM3.exe。SAV 存檔在 PM3WIN。預設快速啟動，略過標誌與 AVI。播放完整片頭可帶 --intro。
+三代執行 PM3WIN\Start-PM3.exe。SAV 存檔在 PM3WIN。預設播放原版標誌與開場影片，影片約 2 分 49 秒。如需直接進入標題，可加 --skip-intro；--intro 仍可用。
 
 外語系 Windows 若顯示亂碼，檢查「非 Unicode 程式的語言」是否為中文（繁體，台灣），並留意 UTF-8 Beta 選項與繁體中文補充字型。
 build-report.txt 記錄 ISO 驗證結果。遊戲資源取自玩家自備的正版媒體。

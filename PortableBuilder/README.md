@@ -4,7 +4,7 @@
 
 1. 雙擊 PMC123-PortableBuilder-Beta.exe，選取兩張 ISO 或光碟機代號和可寫入的輸出上層資料夾。只有一台光碟機時，先插入一、二代，兩欄選同一代號，依提示換入三代。
 2. 按「驗證並建置」。工具會建立 PMC123-Portable，並將驗證結果寫在 build-report.txt。
-3. 雙擊各代資料夾內的 Start-PM1.exe、Start-PM2.exe 或 Start-PM3.exe。三代預設快速開場，帶 --intro 可播放原版開場。將整個資料夾複製到隨身碟即可搬移。
+3. 雙擊各代資料夾內的 Start-PM1.exe、Start-PM2.exe 或 Start-PM3.exe。三代預設播原版開場，原版影片約 2 分 49 秒，其前另有片頭標誌；也接受舊參數 `--intro`。若要直接進入標題，請用 `--skip-intro`。將整個資料夾複製到隨身碟即可搬移。
 
 ## 映像補救
 

@@ -106,7 +106,7 @@ internal static class PortableBuild
 
             progress(84, "準備經 SHA-256 驗證的遊戲相容元件");
             PrepareRuntime(stage, progress);
-            progress(96, "建立啟動器與三代快速開場");
+            progress(96, "建立啟動器與三代開場相容版");
             WriteResource("Start-PM1.exe", Path.Combine(stage, "PM1", "Start-PM1.exe"));
             WriteResource("Start-PM2.exe", Path.Combine(stage, "PM2WIN", "Start-PM2.exe"));
             WriteResource("Start-PM3.exe", Path.Combine(stage, "PM3WIN", "Start-PM3.exe"));

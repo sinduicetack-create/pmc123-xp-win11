@@ -1,13 +1,15 @@
 ﻿[CmdletBinding()]
-param([switch]$PrepareOnly, [string]$DDrawArchive, [switch]$Intro)
+param([switch]$PrepareOnly, [string]$DDrawArchive, [switch]$Intro, [switch]$SkipIntro)
 
 $ErrorActionPreference = 'Stop'
+if ($Intro -and $SkipIntro) { throw '不能同時指定 -Intro 和 -SkipIntro。' }
+$playIntro = !$SkipIntro
 $game = Join-Path $PSScriptRoot 'PM3WIN.EXE'
 $midi = Join-Path $PSScriptRoot 'PMMIDI.DLL'
 $compat = Join-Path $PSScriptRoot '.pm3-compat'
 $introGame = Join-Path $compat 'PM3WIN-4K.exe'
 $compatibleGame = Join-Path $compat 'PM3WIN-Quick.exe'
-$launchTarget = if ($Intro) { $introGame } else { $compatibleGame }
+$launchTarget = if ($playIntro) { $introGame } else { $compatibleGame }
 $ddraw = Join-Path $compat 'ddraw.dll'
 $dllHash = '94895CF6EDE8FD0F74EE1447FDC08B7044A9C65A1A25A49A4DF893A0370975A3'
 
@@ -41,7 +43,7 @@ if (!$PrepareOnly) {
         'ID_PM3JP.DAT', 'PM3SYS0.FPA', 'PM3DAT1.FPA', 'PM3DAT2.FPA',
         'PM3TAK1.FPA', 'PM3TAK2.FPA'
     )
-    if ($Intro) { $requiredFiles += 'MOVIE\PM3OP.AVI' }
+    if ($playIntro) { $requiredFiles += 'MOVIE\PM3OP.AVI' }
     $requiredFiles += 0..33 | ForEach-Object { 'MIDI\M{0:D3}.MID' -f $_ }
     foreach ($relativePath in $requiredFiles) {
         if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $relativePath) -PathType Leaf)) {
