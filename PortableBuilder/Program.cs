@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
+[assembly: System.Reflection.AssemblyVersion("0.1.2.0")]
 internal static class Program
 {
     [STAThread]
@@ -48,7 +49,7 @@ internal sealed class BuilderWindow : Form
 
     public BuilderWindow()
     {
-        Text = "PMC123 隨身版建置工具 Beta";
+        Text = "PMC123 隨身版建置工具 v0.1.2 Beta";
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = SystemFonts.MessageBoxFont;

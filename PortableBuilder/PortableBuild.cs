@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -112,6 +112,7 @@ internal static class PortableBuild
             WriteResource("Start-PM3.exe", Path.Combine(stage, "PM3WIN", "Start-PM3.exe"));
             Directory.CreateDirectory(Path.Combine(stage, "PM1", "Save"));
             PrepareThirdGame(Path.Combine(stage, "PM3WIN"));
+            PortableWindowBuild.Prepare(stage, WriteResource);
             WriteResource("guide.txt", Path.Combine(stage, "使用說明.txt"));
 
             report.Insert(0, "PMC123 隨身版建置結果" + Environment.NewLine +

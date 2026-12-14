@@ -1,8 +1,16 @@
-﻿param([string]$Output = (Join-Path $PSScriptRoot '..\PMC123-PortableBuilder-Beta.exe'))
+param(
+    [string]$Output = (Join-Path $PSScriptRoot '..\PMC123-PortableBuilder-Beta.exe'),
+    [string]$Zig = 'zig',
+    [string]$Python = 'python'
+)
 $ErrorActionPreference = 'Stop'
+$Output = [IO.Path]::GetFullPath($Output)
 $work = Join-Path ([IO.Path]::GetTempPath()) ('pmc123-builder-compile-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
-$csc = Join-Path $env:windir 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
+$framework = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319'
+$csc = Join-Path $framework 'csc.exe'
+$metadata = Join-Path $env:windir 'System32\WinMetadata'
+$window = Join-Path $PSScriptRoot 'Experimental\PM3LargeWindow'
 try {
     $resources = @()
     foreach ($name in 'files.tsv','guide.txt','DDrawCompat.ini') {
@@ -16,15 +24,40 @@ try {
         & $csc /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll $platform "/out:$compiled" $source
         if ($LASTEXITCODE -ne 0) { throw "Launcher $generation compilation failed." }
         $resources += "/resource:$compiled,$file"
+
+        $proxy = Join-Path $work "PM${generation}Map.dll"
+        & $Python (Join-Path $window 'BuildReleaseProxy.py') $Zig $generation $proxy
+        if ($LASTEXITCODE -ne 0) { throw "Proxy $generation compilation failed." }
+        $resources += "/resource:$proxy,PM${generation}Map.dll"
     }
-    $files = @('Program.cs', 'PortableBuild.cs', 'JolietImage.cs', 'DiscSource.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
-    & $csc /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/out:$Output" @resources @files
+    $session = Join-Path $work 'Start-PM2-LargeSession.exe'
+    & $csc /nologo /target:winexe /platform:x86 /optimize+ /define:PM2_LARGE_WINDOW /r:System.Windows.Forms.dll "/out:$session" (Join-Path $PSScriptRoot 'Launchers\PmcPm2Launcher.cs')
+    if ($LASTEXITCODE -ne 0) { throw 'WineVDM session launcher compilation failed.' }
+    $resources += "/resource:$session,Start-PM2-LargeSession.exe"
+
+    $windowed = Join-Path $work 'Windowed.exe'
+    $windowSources = @('LargeWindow.cs','WindowCapture.cs','FrameFilters.cs','GameplayExperiment.cs',
+        'Pm3HomeCheckpoint.cs','Pm2Gameplay.cs','Pm1HomeCheckpoint.cs') | ForEach-Object { Join-Path $window $_ }
+    & $csc /nologo /target:winexe /main:LargeWindow /platform:x64 /unsafe /optimize+ /define:GAMEPLAY_EXPERIMENT /r:System.Drawing.dll /r:System.Windows.Forms.dll `
+        "/r:$framework\System.Runtime.dll" "/r:$framework\System.Runtime.WindowsRuntime.dll" `
+        "/r:$metadata\Windows.Graphics.winmd" "/r:$metadata\Windows.Foundation.winmd" "/out:$windowed" `
+        (Join-Path $PSScriptRoot 'Launchers\PmcPm3Launcher.cs') @windowSources
+    if ($LASTEXITCODE -ne 0) { throw 'Large-window launcher compilation failed.' }
+    for ($generation = 1; $generation -le 3; $generation++) {
+        $resources += "/resource:$windowed,Start-PM$generation-LargeWindow.exe"
+    }
+
+    $files = @('Program.cs', 'PortableBuild.cs', 'PortableWindowBuild.cs', 'JolietImage.cs', 'DiscSource.cs',
+        'Launchers\PmcPm1Launcher.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    & $csc /nologo /target:winexe /main:Program /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
+        /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/out:$Output" @resources @files
     if ($LASTEXITCODE -ne 0) { throw 'Builder compilation failed.' }
     Get-Item -LiteralPath $Output
 }
 finally {
-    foreach ($name in 'Start-PM1.exe','Start-PM2.exe','Start-PM3.exe') {
+    foreach ($name in 'Start-PM1.exe','Start-PM2.exe','Start-PM3.exe','Start-PM2-LargeSession.exe',
+        'Windowed.exe','PM1Map.dll','PM2Map.dll','PM3Map.dll','PM1Map.lib','PM2Map.lib','PM3Map.lib') {
         [IO.File]::Delete((Join-Path $work $name))
     }
-    [IO.Directory]::Delete($work)
+    if (@(Get-ChildItem -LiteralPath $work -Force).Count -eq 0) { [IO.Directory]::Delete($work) }
 }

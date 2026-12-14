@@ -45,7 +45,12 @@ internal static class PmcPm2Launcher
         string game = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
         string executable = settings ? "cfgpm2.exe" : "pm2win.exe";
         string target = Path.Combine(game, executable);
-        string runtime = Path.Combine(game, ".winevdm");
+#if PM2_LARGE_WINDOW
+        const string RuntimeFolder = ".winevdm-large";
+#else
+        const string RuntimeFolder = ".winevdm";
+#endif
+        string runtime = Path.Combine(game, RuntimeFolder);
         string emulator = Path.Combine(runtime, "otvdmw.exe");
         if (!File.Exists(target))
             throw new FileNotFoundException("請將啟動器放在第二代的完整安裝資料夾。", target);
@@ -66,7 +71,7 @@ internal static class PmcPm2Launcher
             string profile = Path.Combine(runtime, @"WINDOWS\PM2.INI");
             UpdateProfile(profile, mappedRoot);
             string mappedTarget = Path.Combine(mappedRoot, executable);
-            string mappedEmulator = Path.Combine(mappedRoot, @".winevdm\otvdmw.exe");
+            string mappedEmulator = Path.Combine(mappedRoot, RuntimeFolder, "otvdmw.exe");
             using (Process child = Process.Start(new ProcessStartInfo(mappedEmulator, "\"" + mappedTarget + "\"")
             {
                 WorkingDirectory = mappedRoot,

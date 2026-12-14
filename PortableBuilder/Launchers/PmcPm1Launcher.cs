@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
@@ -24,17 +24,7 @@ internal static class PmcPm1Launcher
             }
             Directory.CreateDirectory(Path.Combine(game, "Save"));
 
-            byte[] program = File.ReadAllBytes(Path.Combine(game, "PMWin.exe"));
-            if (Hash(program) != OriginalHash)
-                throw new InvalidDataException("此啟動器適用於精訊 XP 合輯的第一代 PMWin.exe。原版檔案驗證未通過。");
-
-            // The original lookup returns a drive letter. Use "." as the base
-            // and keep the original file checks with paths under the working directory.
-            Replace(program, 0x2DAE9, new byte[] { 0xE8, 0x12, 0x04, 0x00, 0x00 },
-                new byte[] { 0xB8, 0x2E, 0x00, 0x00, 0x00 });
-            ReplacePath(program, 0x85BD0,  @"%s:\PMWin\Data\swf.fls", @"%s\Data\swf.fls");
-            ReplacePath(program, 0x85BEC,  @"%s:\bgm\g%d.wav", @"%s\Bgm\g%d.wav");
-
+            byte[] program = PrepareLocalProgram(game);
             string localProgram = Path.Combine(game, "PMWin-local.exe");
             if (File.Exists(localProgram))
             {
@@ -64,6 +54,22 @@ internal static class PmcPm1Launcher
             MessageBox.Show(error.Message, "美少女夢工場", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+    }
+
+    internal static byte[] PrepareLocalProgram(string game)
+    {
+        byte[] program = File.ReadAllBytes(Path.Combine(game, "PMWin.exe"));
+        if (Hash(program) != OriginalHash)
+            throw new InvalidDataException("此啟動器適用於精訊 XP 合輯的第一代 PMWin.exe。原版檔案驗證未通過。");
+
+        // The original lookup returns a drive letter. Use "." as the base
+        // and keep the original file checks with paths under the working directory.
+        Replace(program, 0x2DAE9, new byte[] { 0xE8, 0x12, 0x04, 0x00, 0x00 },
+            new byte[] { 0xB8, 0x2E, 0x00, 0x00, 0x00 });
+        ReplacePath(program, 0x85BD0,  @"%s:\PMWin\Data\swf.fls", @"%s\Data\swf.fls");
+        ReplacePath(program, 0x85BEC,  @"%s:\bgm\g%d.wav", @"%s\Bgm\g%d.wav");
+
+        return program;
     }
 
     private static string Hash(byte[] bytes)

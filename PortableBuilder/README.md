@@ -4,7 +4,7 @@
 
 1. 雙擊 PMC123-PortableBuilder-Beta.exe，選取兩張 ISO 或光碟機代號和可寫入的輸出上層資料夾。只有一台光碟機時，先插入一、二代，兩欄選同一代號，依提示換入三代。
 2. 按「驗證並建置」。工具會建立 PMC123-Portable，並將驗證結果寫在 build-report.txt。
-3. 雙擊各代資料夾內的 Start-PM1.exe、Start-PM2.exe 或 Start-PM3.exe。三代預設播原版開場，原版影片約 2 分 49 秒，其前另有片頭標誌；也接受舊參數 `--intro`。若要直接進入標題，請用 `--skip-intro`。將整個資料夾複製到隨身碟即可搬移。
+3. 雙擊各代資料夾內的 Start-PM1-LargeWindow.exe、Start-PM2-LargeWindow.exe 或 Start-PM3-LargeWindow.exe（普通 Start-PM*.exe 仍保留）。三代預設播原版開場，原版影片約 2 分 49 秒，其前另有片頭標誌；也接受舊參數 `--intro`。若要直接進入標題，請用 `--skip-intro`。將整個資料夾複製到隨身碟即可搬移。
 
 ## 映像補救
 
@@ -21,10 +21,16 @@
 - DDrawCompat 0.7.2 的 DDrawCompat-v0.7.2.zip
   https://github.com/narzoul/DDrawCompat/releases/tag/v0.7.2
 
-工具已在 Windows 11 x64 透過虛擬光碟機驗證同槽換片。Windows 7 SP1 搭配 .NET Framework 4.8 為實機測試目標。可分享建置工具給有正版媒體的玩家。輸出的遊戲資料請留作個人使用。
+工具已在 Windows 11 x64 透過虛擬光碟機驗證同槽換片。v0.1.2-beta 的大視窗以 Windows 11 x64 為目標。可分享建置工具給有正版媒體的玩家。輸出的遊戲資料請留作個人使用。
 
 命令列也可使用 --build <一二代ISO> <三代ISO> <尚不存在的完整輸出資料夾> [補檔資料夾]。返回碼 0 為成功，1 為建置失敗，2 為參數格式不符。
 
 ## 從原始碼建置
 
-在專案根目錄的 PowerShell 執行 `& .\PortableBuilder\Build.ps1`。編譯工具使用 Windows 上的 .NET Framework C# 編譯器，並在專案根目錄產生 `PMC123-PortableBuilder-Beta.exe`。
+開發者需要 Windows 11 x64、Windows 內建的 .NET Framework C# 編譯器及 WinMetadata、Python 3 + `pefile`、Zig 0.15.2。玩家使用發行頁的已編譯工具時不需要這些開發工具。
+
+```powershell
+& .\PortableBuilder\Build.ps1 -Zig 'D:\工具\zig\zig.exe'
+```
+
+專案根目錄將產生 `PMC123-PortableBuilder-Beta.exe`。EXE 內嵌自有的啟動器、輸入相容 DLL、雜湊清單與說明，不內嵌遊戲執行檔、遊戲素材、存檔或 ISO，也不內嵌第三方相容套件。轉檔時驗證玩家提供的光碟資料及官方相容套件，再在新的隨身版資料夾生成相容程式。普通模式不受大視窗修改。更多使用方法與限制見[專案首頁](../README.md)。
