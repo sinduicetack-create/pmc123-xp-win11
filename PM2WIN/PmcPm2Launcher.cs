@@ -43,8 +43,14 @@ internal static class PmcPm2Launcher
     private static void Launch(bool settings)
     {
         string game = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-        string target = Path.Combine(game, settings ? "cfgpm2.exe" : "pm2win.exe");
-        string runtime = Path.Combine(game, ".winevdm");
+        string executable = settings ? "cfgpm2.exe" : "pm2win.exe";
+        string target = Path.Combine(game, executable);
+#if PM2_LARGE_WINDOW
+        const string RuntimeFolder = ".winevdm-large";
+#else
+        const string RuntimeFolder = ".winevdm";
+#endif
+        string runtime = Path.Combine(game, RuntimeFolder);
         string emulator = Path.Combine(runtime, "otvdmw.exe");
         if (!File.Exists(target))
             throw new FileNotFoundException("請將啟動器放在第二代的完整安裝資料夾。", target);
@@ -57,53 +63,41 @@ internal static class PmcPm2Launcher
                 throw new DirectoryNotFoundException("缺少第二代資料夾：" + folder);
         }
 
-        // PM2 reads CDROM as a drive letter. Map the installed files for this session.
-        string media = MapFolder(game);
-        try
+        // Keep the original Win16 executable. CDROM is a short prefix, not a full path field.
+        // An empty prefix produces BGM\... and VOICE\...; the child resolves them under this copy.
+        string gameForWin16 = GetCompatibleGamePath(game);
+        string profile = Path.Combine(runtime, @"WINDOWS\PM2.INI");
+        UpdateProfile(profile, gameForWin16 + @"\");
+        var start = new ProcessStartInfo(emulator, "\"" + Path.Combine(gameForWin16, executable) + "\"")
         {
-            string profile = Path.Combine(runtime, @"WINDOWS\PM2.INI");
-            UpdateProfile(profile, game, media + "\\");
-            using (Process child = Process.Start(new ProcessStartInfo(emulator, "\"" + target + "\"")
-            {
-                WorkingDirectory = game,
-                UseShellExecute = false
-            }))
-            {
-                child.WaitForExit();
-            }
-        }
-        finally
-        {
-            const uint removeExactLocalMapping = 0x2 | 0x4 | 0x8;
-            DefineDosDevice(removeExactLocalMapping, media, game);
-        }
+            WorkingDirectory = gameForWin16,
+            UseShellExecute = false
+        };
+        start.EnvironmentVariables["PATH"] = gameForWin16 + ";" + start.EnvironmentVariables["PATH"];
+        using (Process child = Process.Start(start)) { child.WaitForExit(); }
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern bool DefineDosDevice(uint flags, string device, string path);
+    private static extern uint GetShortPathName(string path, StringBuilder shortPath, int capacity);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern uint QueryDosDevice(string device, StringBuilder target, int capacity);
+    private static extern bool MoveFileEx(string source, string destination, uint flags);
 
-    private static string MapFolder(string game)
+    private static string GetCompatibleGamePath(string game)
     {
-        const uint noBroadcast = 0x8;
-        const int fileNotFound = 2;
-        var buffer = new StringBuilder(2048);
-        for (char letter = 'Z'; letter >= 'D'; letter--)
-        {
-            string name = letter + ":";
-            if (QueryDosDevice(name, buffer, buffer.Capacity) != 0 ||
-                Marshal.GetLastWin32Error() != fileNotFound)
-                continue;
-
-            if (DefineDosDevice(noBroadcast, name, game))
-                return name;
-        }
-        throw new IOException("無法為第二代的本機資料配置暫時磁碟代號。");
+        var buffer = new StringBuilder(1024);
+        uint length = GetShortPathName(game, buffer, buffer.Capacity);
+        string selected = length > 0 && length < buffer.Capacity ? buffer.ToString() : game;
+        // Prefer a short, ASCII-only Win16 alias; don't silently corrupt a legacy filename.
+        // Leave room for resource subpaths in the legacy Win16 buffers.
+        if (selected.Length > 85 || selected.IndexOf(';') >= 0 ||
+            !Array.TrueForAll(selected.ToCharArray(), delegate(char c) { return c >= 32 && c <= 126; }))
+            throw new InvalidOperationException("第二代需要較短的英數資料夾路徑，或 Windows 可用的短檔名。請把整個隨身版移到較短的英數路徑再試。");
+        return selected;
     }
 
-    private static void UpdateProfile(string profile, string game, string media)
+
+    private static void UpdateProfile(string profile, string gameDirectory)
     {
         Encoding big5 = Encoding.GetEncoding(950, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         string directory = Path.GetDirectoryName(profile);
@@ -123,8 +117,8 @@ internal static class PmcPm2Launcher
         Match next = new Regex(@"(?m)^\[").Match(contents, start);
         int end = next.Success ? next.Index : contents.Length;
         string body = contents.Substring(start, end - start);
-        body = SetValue(body, "CDROM", media);
-        body = SetValue(body, "PATH", game);
+        body = SetValue(body, "CDROM", "");
+        body = SetValue(body, "PATH", gameDirectory);
         string updated = contents.Substring(0, start) + body + contents.Substring(end);
         if (updated == contents) return;
 
@@ -132,10 +126,9 @@ internal static class PmcPm2Launcher
         try
         {
             File.WriteAllText(temporary, updated, big5);
-            if (File.Exists(profile))
-                File.Replace(temporary, profile, null);
-            else
-                File.Move(temporary, profile);
+            const uint replaceExisting = 0x1;
+            if (!MoveFileEx(temporary, profile, replaceExisting))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
         }
         finally { File.Delete(temporary); }
     }

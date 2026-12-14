@@ -19,7 +19,7 @@
 
 ## 建置與遊玩
 
-1. 到 [v0.1.2-beta](../../releases/tag/v0.1.2-beta) 下載 `PMC123-PortableBuilder-Beta.exe`，在 Windows 11 開啟。舊版仍可從 [v0.1.1-beta](../../releases/tag/v0.1.1-beta) 或 [v0.1.0-beta](../../releases/tag/v0.1.0-beta) 下載。
+1. 到 [v0.1.3-beta](../../releases/tag/v0.1.3-beta) 下載 `PMC123-PortableBuilder-Beta.exe`，在 Windows 11 開啟。舊版仍可從 [v0.1.2-beta](../../releases/tag/v0.1.2-beta)、[v0.1.1-beta](../../releases/tag/v0.1.1-beta) 或 [v0.1.0-beta](../../releases/tag/v0.1.0-beta) 下載。
 2. 選取兩張 ISO 或光碟機代號，再選可寫入的輸出上層資料夾。只有一台光碟機時，先插入 DISC 1，兩欄選同一代號，等提示後換入 DISC 2。
 3. 按「驗證並建置」。工具會建立 `PMC123-Portable`，並把驗證結果記錄在 `build-report.txt`。第一次可自動取得固定版本的 winevdm 和 DDrawCompat，也可將官方 ZIP 預先放在工具旁以便離線建置。
 4. 建置完成後退出光碟或卸載 ISO。需要搬移時，複製整個 `PMC123-Portable` 資料夾。
@@ -30,15 +30,18 @@
 | 二代 | `PM2WIN\Start-PM2-LargeWindow.exe` | `PM2WIN` 內的 `.GNX` |
 | 三代 | `PM3WIN\Start-PM3-LargeWindow.exe` | `PM3WIN` 內的 `.SAV` |
 
-三代預設播放原版廠商標誌與開場影片（影片約 2 分 49 秒），播完自動回到標題。`--intro` 仍可用；要直接進入標題，在 `PM3WIN` 開啟 PowerShell 後執行 `& .\Start-PM3-LargeWindow.exe --skip-intro`。各代也保留不帶大視窗、作弊與紀錄選單的普通 `Start-PM*.exe`。二代請從上述任一隨身版入口進入，執行期間會借用本機資料的暫時磁碟代號，不需掛 ISO；請勿直接開啟原版 pm2win.exe。
+三代預設播放原版廠商標誌與開場影片（影片約 2 分 49 秒），播完自動回到標題。`--intro` 仍可用；要直接進入標題，在 `PM3WIN` 開啟 PowerShell 後執行 `& .\Start-PM3-LargeWindow.exe --skip-intro`。各代也保留不帶大視窗、作弊與紀錄選單的普通 `Start-PM*.exe`。二代請從上述任一隨身版入口進入，遊玩不需要掛 ISO，也不會建立臨時磁碟代號；請勿直接開啟原版 pm2win.exe。若二代提示路徑不相容，將整個隨身版移至較短的英數路徑。
 
-## 上版保留的相容性修正
+## 執行相容性與升級
 
-### 二代免掛載語音
+### v0.1.3-beta：二代免配磁碟代號；修正大視窗入口
 
-建置器仍依光碟版檔案清單核對來源的 SHA-256，從自備的 DISC 1 擷取二代資料，包含 92 個 BGM 與 349 個語音檔。原版二代 EXE 與現有啟動器沿用上一版。Start-PM2.exe 以臨時磁碟代號指向已建置的本機 PM2WIN，將 WineVDM 所用的 CDROM 與 PATH 指向該根目錄，並在退出時解除映射。測試中的 Z: 是本機固定磁碟映射。
+上一版沒有掛載 ISO，但會暫時把二代本機資料夾映射成一個舊程式能用的短磁碟根路徑。Win16 遊戲讀設定中的光碟來源時只給 4 bytes（含結尾），不能直接塞進完整安裝路徑。新版保留有意的空白來源前綴，讓二代使用 BGM、Voice 的相對路徑；普通、大視窗的 WineVDM 啟動器都以目前的遊戲資料夾作為工作目錄，並在每次啟動時更新資料路徑。沒有固定 C: 或 D:，也不再配置新的代號。ISO、原版二代 EXE、既有存檔及遊戲文本編碼都不變。
 
-在 Windows 11 家用版 build 26300、無 CD-ROM 且未掛載 ISO 下，操作者實聽了「父女談話 → 最近情況」及一條原生大結局的女兒語音，兩處均未提示插入光碟。另確認遊戲執行期有 MCI 播放呼叫，本機結局 BGM 可讀。此次未抓到逐句語音檔名，也未逐一測試全部話題、結局或其他電腦。測試使用原版內建密技到達結局，乾淨產物的二代 EXE 與光碟原版雜湊相同。見[語音與結局驗證](docs/PM2-voice-and-ending-verification.md)。
+大視窗入口依檔名分辨代數。以往工具若把一或二代啟動檔路徑轉成全小寫，入口可能誤走第三代，要求不存在的三代開場影片。新版比較不區分大小寫，二代和一代均回到各自的流程；仍應保留原始啟動檔名，不應另行改名。
+
+詳細測試、限制、既有存檔搬移與回退方式見 [v0.1.3-beta 說明](docs/v0.1.3-beta.md)。[舊版語音與結局驗證](docs/PM2-voice-and-ending-verification.md)保留作為歷史紀錄。
+
 
 ### 三代原生開場
 
@@ -70,7 +73,7 @@
 ### 畫面路徑、濾鏡和授權
 
 - 三代沿用 DDrawCompat 0.7.2 與 MIDI 修正。原頂層視窗擷取不到 DirectDraw 內容，放大入口改擷取同程序的 DDrawCompat 呈現視窗。DDrawCompat 的 `DisplayFilter` 用於內部顯示模式與輸出模式尺寸不同時，本機普通窗仍繪製 640×480。大視窗停用舊畫面模式項目，以保留桌面解析度。 [DDrawCompat 設定說明](https://github.com/narzoul/DDrawCompat/wiki/Configuration#displayfilter)
-- 一代使用 GDI DIB，放大入口擷取原生主視窗，並採用個別程序的 DPI 相容層以取得 640×480。二代擷取 WineVDM 的 Win16 遊戲主視窗，使用獨立的 `.winevdm-large`。二代啟動器仍映射本機驗證過的資料，結束時解除映射。一、二代的普通啟動器也可單獨使用。
+- 一代使用 GDI DIB，放大入口擷取原生主視窗，並採用個別程序的 DPI 相容層以取得 640×480。二代擷取 WineVDM 的 Win16 遊戲主視窗，使用獨立的 `.winevdm-large`。從 v0.1.3-beta 起，二代直接讀取本機驗證過的遊戲資料，無須建立臨時磁碟代號。一、二代的普通啟動器也可單獨使用。
 - 共用顯示程式使用 Windows 單視窗擷取與 Direct3D 11 讀取畫面。相容 DLL 只在大視窗入口產生的遊戲程序作用，將輸入轉至原遊戲座標。建置時核對來源 SHA-256，普通模式保有自己的相容元件。 [Windows 單視窗擷取參考](https://github.com/robmikh/Win32CaptureSample)
 - 雙三次是預設，繁中字和背景的邊緣較平滑。銳利雙線性是 Themaister 公有領域濾鏡的 CPU 版本，在非整數放大時保留較硬的筆畫，在 3 倍等整數放大時接近最近鄰。 [Sharp Bilinear 原始出處](https://github.com/libretro/glsl-shaders/blob/master/interpolation/shaders/sharp-bilinear.glsl)
 - 選用 CRT 取用 Timothy Lottes 公有領域 CRT-Lottes 的高斯掃描線概念，在此實作輕微掃描線和光暈。它維持原比例、邊界與滑鼠座標，沒有曲面或彩色遮罩。在 720p 主動減輕掃描線，避免不均勻條紋把小字壓暗。 [CRT-Lottes 原始出處](https://github.com/libretro/glsl-shaders/blob/master/crt/shaders/crt-lottes.glsl)

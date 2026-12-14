@@ -1,9 +1,9 @@
-美少女夢工場 1–3 合輯 XP 版隨身版 v0.1.2-beta
+美少女夢工場 1–3 合輯 XP 版隨身版 v0.1.3-beta
 
 在 Windows 11 x64 使用下列大視窗入口。不需要另開放大工具。搬移請複製整個資料夾，遊戲關閉後才移除隨身碟。
 
 一代：PM1\Start-PM1-LargeWindow.exe。原生存檔在 PM1\Save。
-二代：PM2WIN\Start-PM2-LargeWindow.exe。GNX 存檔在 PM2WIN。執行時會借用空閒的磁碟代號，不需掛光碟。
+二代：PM2WIN\Start-PM2-LargeWindow.exe。GNX 存檔在 PM2WIN。遊玩時不需要光碟、ISO 或新磁碟代號。若顯示路徑過長，請用較短的英數路徑。
 三代：PM3WIN\Start-PM3-LargeWindow.exe。SAV 存檔在 PM3WIN。預設播原版片頭與約 2 分 49 秒的影片。--skip-intro 可直接進標題。
 三代都保有普通 Start-PM*.exe 啟動器（無選單功能）。
 

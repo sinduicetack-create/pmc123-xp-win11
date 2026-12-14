@@ -50,12 +50,12 @@ internal sealed class LargeWindow : Form
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             string entry = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
-            if (entry == "Start-PM1-LargeWindow" || entry == "Start-PM1-GameplayLab")
+            if (String.Equals(entry, "Start-PM1-LargeWindow", StringComparison.OrdinalIgnoreCase) || String.Equals(entry, "Start-PM1-GameplayLab", StringComparison.OrdinalIgnoreCase))
             {
                 RunEarlierGame(1, args);
                 return;
             }
-            if (entry == "Start-PM2-LargeWindow" || entry == "Start-PM2-GameplayLab")
+            if (String.Equals(entry, "Start-PM2-LargeWindow", StringComparison.OrdinalIgnoreCase) || String.Equals(entry, "Start-PM2-GameplayLab", StringComparison.OrdinalIgnoreCase))
             {
                 RunEarlierGame(2, args);
                 return;

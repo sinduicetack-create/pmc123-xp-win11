@@ -21,7 +21,7 @@
 - DDrawCompat 0.7.2 的 DDrawCompat-v0.7.2.zip
   https://github.com/narzoul/DDrawCompat/releases/tag/v0.7.2
 
-工具已在 Windows 11 x64 透過虛擬光碟機驗證同槽換片。v0.1.2-beta 的大視窗以 Windows 11 x64 為目標。可分享建置工具給有正版媒體的玩家。輸出的遊戲資料請留作個人使用。
+工具已在 Windows 11 x64 透過虛擬光碟機驗證同槽換片。v0.1.3-beta 的大視窗以 Windows 11 x64 為目標；建完後二代可直接讀本機資料，不需要臨時磁碟代號。可分享建置工具給有正版媒體的玩家。輸出的遊戲資料請留作個人使用。
 
 命令列也可使用 --build <一二代ISO> <三代ISO> <尚不存在的完整輸出資料夾> [補檔資料夾]。返回碼 0 為成功，1 為建置失敗，2 為參數格式不符。
 
