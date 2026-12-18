@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PM2 開場與春季｜原盤音源比較</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:64rem;padding:1.5rem;font:1rem/1.6 system-ui,sans-serif;background:#151f36;color:#fff8e5}h1,h2{color:#f1d089}section{margin:1.5rem 0} .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem}.tracks div{background:#24314d;padding:.8rem;border-radius:.5rem}audio{margin-top:.5rem;width:100%}p{max-width:47rem}small{display:block;color:#e0d7bc}
+</style>
+</head>
+<body>
+<h1>PM2 開場與春季</h1>
+<p>每首都有三個完整的本機版本。先聽原版 PCM 的起句，找出主旋律後在原盤 DSM 和 MIDI A 裡對照同一樂句、反覆和收尾。各版本長度和循環點可能不同，請以耳朵找同一句，不要只對同一秒。</p>
+<section><h2>開場 OP</h2><div class="tracks">
+<div><strong>原盤 DSM</strong><small>原始取樣，由 libopenmpt 播放</small><audio controls preload="none" src="opening-dsm.wav"></audio></div>
+<div><strong>原版 PCM</strong><small>光碟上錄好的 WAV，不改音</small><audio controls preload="none" src="opening-pcm.wav"></audio></div>
+<div><strong>MIDI A</strong><small>音符重演、GeneralUser GS，320 kbps MP3</small><audio controls preload="none" src="opening-a.mp3"></audio></div>
+</div></section>
+<section><h2>春季育成</h2><div class="tracks">
+<div><strong>原盤 DSM</strong><small>原始取樣，由 libopenmpt 播放</small><audio controls preload="none" src="spring-dsm.wav"></audio></div>
+<div><strong>原版 PCM</strong><small>光碟上錄好的 WAV，不改音</small><audio controls preload="none" src="spring-pcm.wav"></audio></div>
+<div><strong>MIDI A</strong><small>音符重演、GeneralUser GS，320 kbps MP3</small><audio controls preload="none" src="spring-a.mp3"></audio></div>
+</div></section>
+<p>只讀這個資料夾內的音訊，沒有網路請求。原盤 DSM 並非標準 MIDI；這一欄也不是從舊 Windows 錄下的遊戲音訊。</p>
+<script>
+const audio=[...document.querySelectorAll('audio')];
+for(const player of audio) player.addEventListener('play',()=>{for(const other of audio) if(other!==player) other.pause();});
+</script>
+</body></html>
