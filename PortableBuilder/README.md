@@ -3,7 +3,7 @@
 適用於精訊《美少女夢工場 1–3 復刻版黃金合輯 XP》的兩張原版光碟或 Joliet 資料 ISO，卷標分別是 PM1&2_v10 與 PM3xp_v.20。
 
 1. 雙擊 PMC123-PortableBuilder-Beta.exe，選取兩張 ISO 或光碟機代號和可寫入的輸出上層資料夾。只有一台光碟機時，先插入一、二代，兩欄選同一代號，依提示換入三代。
-2. 按「驗證並建置」。工具會建立 PMC123-Portable，並將驗證結果寫在 build-report.txt。
+2. 若要本機生成二代 MIDI A 的 320 kbps MP3，勾選相應選項。按「驗證並建置」。工具會建立 PMC123-Portable，並將驗證結果寫在 build-report.txt。
 3. 雙擊各代資料夾內的 Start-PM1-LargeWindow.exe、Start-PM2-LargeWindow.exe 或 Start-PM3-LargeWindow.exe（普通 Start-PM*.exe 仍保留）。三代預設播原版開場，原版影片約 2 分 49 秒，其前另有片頭標誌；也接受舊參數 `--intro`。若要直接進入標題，請用 `--skip-intro`。將整個資料夾複製到隨身碟即可搬移。
 
 ## 映像補救
@@ -21,9 +21,11 @@
 - DDrawCompat 0.7.2 的 DDrawCompat-v0.7.2.zip
   https://github.com/narzoul/DDrawCompat/releases/tag/v0.7.2
 
-工具已在 Windows 11 x64 透過虛擬光碟機驗證同槽換片。v0.1.3-beta 的大視窗以 Windows 11 x64 為目標；建完後二代可直接讀本機資料，不需要臨時磁碟代號。可分享建置工具給有正版媒體的玩家。輸出的遊戲資料請留作個人使用。
+工具已在 Windows 11 x64 透過虛擬光碟機驗證同槽換片。大視窗和 MIDI 生成以 Windows 11 x64 為驗收目標；二代從本機遊戲資料夾讀取資料，不掛光碟。無可用短路徑時則建立臨時本機資料夾代號，正常退出後釋放。可分享建置工具給有正版媒體的玩家。輸出的遊戲資料請留作個人使用。
 
 命令列也可使用 --build <一二代ISO> <三代ISO> <尚不存在的完整輸出資料夾> [補檔資料夾]。返回碼 0 為成功，1 為建置失敗，2 為參數格式不符。
+
+另可用 `--build-midi` 取代 `--build` 生成二代 MIDI A。所需的固定版本套件、官方發布網址及 SHA-256 見 [packages.tsv](Audio/packages.tsv)。可預先放在 EXE 旁，或建置時下載並核對； MIDI 生成失敗但原版檔案通過檢查時，仍會產生可用 PCM 的輸出，請查看 `build-report.txt` 和建置提示，不單憑返回碼判定 MP3 已生成。
 
 ## 從原始碼建置
 

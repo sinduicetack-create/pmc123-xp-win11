@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Output = (Join-Path $PSScriptRoot '..\PMC123-PortableBuilder-Beta.exe'),
     [string]$Zig = 'zig',
     [string]$Python = 'python'
@@ -36,7 +36,7 @@ try {
     $resources += "/resource:$session,Start-PM2-LargeSession.exe"
 
     $windowed = Join-Path $work 'Windowed.exe'
-    $windowSources = @('LargeWindow.cs','WindowCapture.cs','FrameFilters.cs','GameplayExperiment.cs',
+    $windowSources = @('LargeWindow.cs','Pm2CaptureRecovery.cs','WindowCapture.cs','FrameFilters.cs','GameplayExperiment.cs',
         'Pm3HomeCheckpoint.cs','Pm2Gameplay.cs','Pm1HomeCheckpoint.cs') | ForEach-Object { Join-Path $window $_ }
     & $csc /nologo /target:winexe /main:LargeWindow /platform:x64 /unsafe /optimize+ /define:GAMEPLAY_EXPERIMENT /r:System.Drawing.dll /r:System.Windows.Forms.dll `
         "/r:$framework\System.Runtime.dll" "/r:$framework\System.Runtime.WindowsRuntime.dll" `
@@ -47,7 +47,22 @@ try {
         $resources += "/resource:$windowed,Start-PM$generation-LargeWindow.exe"
     }
 
-    $files = @('Program.cs', 'PortableBuild.cs', 'PortableWindowBuild.cs', 'JolietImage.cs', 'DiscSource.cs',
+    $audio = Join-Path $PSScriptRoot 'Audio'
+    foreach ($item in 'packages.tsv','render.py') {
+        $resources += '/resource:' + (Join-Path $audio $item) + ',' + $item
+    }
+    foreach ($item in 'PMCAU','PMCGF') {
+        $dll = Join-Path $work "$item.dll"
+        & $Python (Join-Path $audio 'BuildAudio.py') $Zig $item $dll
+        if ($LASTEXITCODE -ne 0) { throw "Failed to build $item" }
+        $resources += "/resource:$dll,$item.dll"
+    }
+    $menu = Join-Path $work 'Start-PM2-Audio.exe'
+    & $csc /nologo /target:winexe /optimize+ /r:System.Drawing.dll /r:System.Windows.Forms.dll "/out:$menu" (Join-Path $audio 'Menu.cs')
+    if ($LASTEXITCODE -ne 0) { throw 'Audio menu compilation failed.' }
+    $resources += "/resource:$menu,Start-PM2-Audio.exe"
+
+    $files = @('Audio\AudioBuild.cs','Program.cs', 'PortableBuild.cs', 'PortableWindowBuild.cs', 'JolietImage.cs', 'DiscSource.cs',
         'Launchers\PmcPm1Launcher.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
     & $csc /nologo /target:winexe /main:Program /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll `
         /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/out:$Output" @resources @files
@@ -56,7 +71,7 @@ try {
 }
 finally {
     foreach ($name in 'Start-PM1.exe','Start-PM2.exe','Start-PM3.exe','Start-PM2-LargeSession.exe',
-        'Windowed.exe','PM1Map.dll','PM2Map.dll','PM3Map.dll','PM1Map.lib','PM2Map.lib','PM3Map.lib') {
+        'Start-PM2-Audio.exe','PMCAU.dll','PMCGF.dll','PMCAU.lib','PMCGF.lib','Windowed.exe','PM1Map.dll','PM2Map.dll','PM3Map.dll','PM1Map.lib','PM2Map.lib','PM3Map.lib') {
         [IO.File]::Delete((Join-Path $work $name))
     }
     if (@(Get-ChildItem -LiteralPath $work -Force).Count -eq 0) { [IO.Directory]::Delete($work) }

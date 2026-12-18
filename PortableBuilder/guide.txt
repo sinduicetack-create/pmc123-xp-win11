@@ -1,9 +1,12 @@
-美少女夢工場 1–3 合輯 XP 版隨身版 v0.1.3-beta
+﻿二代音源（v0.1.4 Beta）
+開啟 PM2WIN\Start-PM2-Audio.exe 選原版 PCM 或 MIDI 重演 A，再決定是否用大視窗。切換前先存檔並關閉遊戲。MIDI A 須在建置時勾選生成，MP3 位於 PM2WIN\BgmProfiles\A。音源不完整時可改選原版 PCM。請搬移整個資料夾。
+
+美少女夢工場 1–3 合輯 XP 版隨身版 v0.1.4-beta
 
 在 Windows 11 x64 使用下列大視窗入口。不需要另開放大工具。搬移請複製整個資料夾，遊戲關閉後才移除隨身碟。
 
 一代：PM1\Start-PM1-LargeWindow.exe。原生存檔在 PM1\Save。
-二代：PM2WIN\Start-PM2-LargeWindow.exe。GNX 存檔在 PM2WIN。遊玩時不需要光碟、ISO 或新磁碟代號。若顯示路徑過長，請用較短的英數路徑。
+二代：PM2WIN\Start-PM2-LargeWindow.exe。GNX 存檔在 PM2WIN。遊玩時不必掛載光碟或 ISO。路徑沒有合用的短檔名時，會暫用一個空閒磁碟代號，結束後釋放。
 三代：PM3WIN\Start-PM3-LargeWindow.exe。SAV 存檔在 PM3WIN。預設播原版片頭與約 2 分 49 秒的影片。--skip-intro 可直接進標題。
 三代都保有普通 Start-PM*.exe 啟動器（無選單功能）。
 

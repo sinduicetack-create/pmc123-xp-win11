@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.1.3.0")]
+[assembly: System.Reflection.AssemblyVersion("0.1.4.0")]
 internal static class Program
 {
     [STAThread]
@@ -15,15 +15,15 @@ internal static class Program
             var utf8 = new System.Text.UTF8Encoding(false);
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true });
             Console.SetError(new StreamWriter(Console.OpenStandardError(), utf8) { AutoFlush = true });
-            if ((args.Length != 4 && args.Length != 5) || args[0] != "--build")
+            if ((args.Length != 4 && args.Length != 5) || (args[0] != "--build" && args[0] != "--build-midi"))
             {
-                Console.Error.WriteLine("Usage: --build <disc12-iso-or-drive> <disc3-iso-or-drive> <new-output-folder> [repair-folder]");
+                Console.Error.WriteLine("Usage: --build | --build-midi <disc12-iso-or-drive> <disc3-iso-or-drive> <new-output-folder> [repair-folder]");
                 return 2;
             }
             try
             {
                 PortableBuild.Run(args[1], args[2], args[3], args.Length == 5 ? args[4] : null,
-                    delegate(int percent, string message) { if (percent >= 84) Console.WriteLine(message); });
+                    delegate(int percent, string message) { if (percent >= 84) Console.WriteLine(message); }, null, args[0]=="--build-midi");
                 return 0;
             }
             catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
@@ -44,12 +44,13 @@ internal sealed class BuilderWindow : Form
     private readonly TextBox repair = new TextBox();
     private readonly ProgressBar progress = new ProgressBar();
     private readonly TextBox status = new TextBox();
+    private bool includeMidi;
     private readonly Button build = new Button();
     private readonly BackgroundWorker worker = new BackgroundWorker();
 
     public BuilderWindow()
     {
-        Text = "PMC123 隨身版建置工具 v0.1.3 Beta";
+        Text = "PMC123 隨身版建置工具 v0.1.4 Beta";
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = SystemFonts.MessageBoxFont;
@@ -59,7 +60,7 @@ internal sealed class BuilderWindow : Form
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 3 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
         Controls.Add(layout);
 
         var note = new Label { AutoSize = true, Text = "選原版 ISO 或光碟機。只有一台光碟機時，兩欄選同一代號。" };
@@ -74,14 +75,17 @@ internal sealed class BuilderWindow : Form
         if (opticalDrives.Length == 1)
             first.Text = third.Text = opticalDrives[0].RootDirectory.FullName;
 
+        var midi = new CheckBox { Text="二代加製 MIDI A · 31 首 MP3（首次需下載工具）", AutoSize=true, Dock=DockStyle.Left };
+        layout.Controls.Add(midi,0,5);
+        layout.SetColumnSpan(midi,2);
         build.Text = "驗證並建置";
         build.AutoSize = true;
         build.Anchor = AnchorStyles.Right;
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 37));
-        layout.Controls.Add(build, 1, 5);
-        layout.SetColumnSpan(build, 2);
+        layout.Controls.Add(build, 2, 5);
+        build.Margin = Padding.Empty;
         AcceptButton = build;
-        build.Click += StartBuild;
+        build.Click += delegate(object sender, EventArgs e) { includeMidi=midi.Checked; StartBuild(sender,e); };
 
         progress.Dock = DockStyle.Fill;
         AddWide(layout, progress, 6, 25);
@@ -99,7 +103,7 @@ internal sealed class BuilderWindow : Form
         {
             var paths = (string[])e.Argument;
             e.Result = PortableBuild.Run(paths[0], paths[1], paths[2], paths[3],
-                delegate(int value, string message) { worker.ReportProgress(value, message); }, ConfirmDiscSwap);
+                delegate(int value, string message) { worker.ReportProgress(value, message); }, ConfirmDiscSwap, includeMidi);
         };
         worker.ProgressChanged += delegate(object sender, ProgressChangedEventArgs e)
         {

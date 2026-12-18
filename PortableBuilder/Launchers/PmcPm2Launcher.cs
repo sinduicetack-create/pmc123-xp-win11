@@ -65,17 +65,57 @@ internal static class PmcPm2Launcher
 
         // Keep the original Win16 executable. CDROM is a short prefix, not a full path field.
         // An empty prefix produces BGM\... and VOICE\...; the child resolves them under this copy.
+        string alias = null;
         string gameForWin16 = GetCompatibleGamePath(game);
-        string profile = Path.Combine(runtime, @"WINDOWS\PM2.INI");
-        UpdateProfile(profile, gameForWin16 + @"\");
-        var start = new ProcessStartInfo(emulator, "\"" + Path.Combine(gameForWin16, executable) + "\"")
+        if (gameForWin16 == null)
         {
-            WorkingDirectory = gameForWin16,
-            UseShellExecute = false
-        };
-        start.EnvironmentVariables["PATH"] = gameForWin16 + ";" + start.EnvironmentVariables["PATH"];
-        using (Process child = Process.Start(start)) { child.WaitForExit(); }
+            alias = MapFolder(game);
+            gameForWin16 = alias + @"\";
+        }
+        try
+        {
+            string profile = Path.Combine(runtime, @"WINDOWS\PM2.INI");
+            UpdateProfile(profile, gameForWin16.TrimEnd('\\') + @"\");
+            emulator = Path.Combine(gameForWin16, RuntimeFolder, "otvdmw.exe");
+            var start = new ProcessStartInfo(emulator, "\"" + Path.Combine(gameForWin16, executable) + "\"")
+            {
+                WorkingDirectory = gameForWin16,
+                UseShellExecute = false
+            };
+            start.EnvironmentVariables["PATH"] = gameForWin16 + ";" + start.EnvironmentVariables["PATH"];
+            using (Process child = Process.Start(start)) { child.WaitForExit(); }
+        }
+        finally
+        {
+            if (alias != null && !DefineDosDevice(0x8 | 0x2 | 0x4, alias, game))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
     }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool DefineDosDevice(uint flags, string device, string path);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint QueryDosDevice(string device, StringBuilder target, int capacity);
+
+    private static string MapFolder(string game)
+    {
+        const uint noBroadcast = 0x8;
+        const int fileNotFound = 2;
+        var buffer = new StringBuilder(2048);
+        for (char letter = 'Z'; letter >= 'D'; letter--)
+        {
+            string name = letter + ":";
+            if (QueryDosDevice(name, buffer, buffer.Capacity) != 0 ||
+                Marshal.GetLastWin32Error() != fileNotFound)
+                continue;
+
+            if (DefineDosDevice(noBroadcast, name, game))
+                return name;
+        }
+        throw new IOException("無法為第二代的本機資料配置暫時磁碟代號。");
+    }
+
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern uint GetShortPathName(string path, StringBuilder shortPath, int capacity);
@@ -92,7 +132,7 @@ internal static class PmcPm2Launcher
         // Leave room for resource subpaths in the legacy Win16 buffers.
         if (selected.Length > 85 || selected.IndexOf(';') >= 0 ||
             !Array.TrueForAll(selected.ToCharArray(), delegate(char c) { return c >= 32 && c <= 126; }))
-            throw new InvalidOperationException("第二代需要較短的英數資料夾路徑，或 Windows 可用的短檔名。請把整個隨身版移到較短的英數路徑再試。");
+            return null;
         return selected;
     }
 

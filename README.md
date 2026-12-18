@@ -19,9 +19,9 @@
 
 ## 建置與遊玩
 
-1. 到 [v0.1.3-beta](../../releases/tag/v0.1.3-beta) 下載 `PMC123-PortableBuilder-Beta.exe`，在 Windows 11 開啟。舊版仍可從 [v0.1.2-beta](../../releases/tag/v0.1.2-beta)、[v0.1.1-beta](../../releases/tag/v0.1.1-beta) 或 [v0.1.0-beta](../../releases/tag/v0.1.0-beta) 下載。
+1. 到 [v0.1.4-beta](../../releases/tag/v0.1.4-beta) 下載 `PMC123-PortableBuilder-Beta.exe`，在 Windows 11 開啟。舊版仍可從 [v0.1.3-beta](../../releases/tag/v0.1.3-beta)、[v0.1.2-beta](../../releases/tag/v0.1.2-beta)、[v0.1.1-beta](../../releases/tag/v0.1.1-beta) 或 [v0.1.0-beta](../../releases/tag/v0.1.0-beta) 下載。
 2. 選取兩張 ISO 或光碟機代號，再選可寫入的輸出上層資料夾。只有一台光碟機時，先插入 DISC 1，兩欄選同一代號，等提示後換入 DISC 2。
-3. 按「驗證並建置」。工具會建立 `PMC123-Portable`，並把驗證結果記錄在 `build-report.txt`。第一次可自動取得固定版本的 winevdm 和 DDrawCompat，也可將官方 ZIP 預先放在工具旁以便離線建置。
+3. 選擇是否勾選「二代加製 MIDI A」後，按「驗證並建置」。工具會建立 `PMC123-Portable`，並把驗證結果記錄在 `build-report.txt`。第一次可自動取得固定版本的 winevdm 和 DDrawCompat，也可將官方 ZIP 預先放在工具旁以便離線建置。
 4. 建置完成後退出光碟或卸載 ISO。需要搬移時，複製整個 `PMC123-Portable` 資料夾。
 
 | 版本 | 大視窗入口 | 原生存檔位置 |
@@ -30,7 +30,14 @@
 | 二代 | `PM2WIN\Start-PM2-LargeWindow.exe` | `PM2WIN` 內的 `.GNX` |
 | 三代 | `PM3WIN\Start-PM3-LargeWindow.exe` | `PM3WIN` 內的 `.SAV` |
 
-三代預設播放原版廠商標誌與開場影片（影片約 2 分 49 秒），播完自動回到標題。`--intro` 仍可用；要直接進入標題，在 `PM3WIN` 開啟 PowerShell 後執行 `& .\Start-PM3-LargeWindow.exe --skip-intro`。各代也保留不帶大視窗、作弊與紀錄選單的普通 `Start-PM*.exe`。二代請從上述任一隨身版入口進入，遊玩不需要掛 ISO，也不會建立臨時磁碟代號；請勿直接開啟原版 pm2win.exe。若二代提示路徑不相容，將整個隨身版移至較短的英數路徑。
+三代預設播放原版廠商標誌與開場影片（影片約 2 分 49 秒），播完自動回到標題。`--intro` 仍可用；要直接進入標題，在 `PM3WIN` 開啟 PowerShell 後執行 `& .\Start-PM3-LargeWindow.exe --skip-intro`。各代也保留不帶大視窗、作弊與紀錄選單的普通 `Start-PM*.exe`。二代建議從 `PM2WIN\Start-PM2-Audio.exe` 選音源與視窗，不要直接開啟原版 EXE。遊玩免掛 ISO；沒有可用短路徑時，啟動器會臨時給 Win16 一個本機資料夾代號，正常退出後釋放。不使用固定代號，搬移時請先退出。
+
+## v0.1.4-beta：二代 MIDI A 與相容性修正
+
+- 建置時勾選「二代加製 MIDI A」。工具用你光碟內的 DSM 曲譜，在本機以 FluidSynth 與 GeneralUser GS 重建 A 音色，產生 31 首 320 kbps MP3，約 280 MB，不附 B 音色。A 是軟體重演，並非原廠錄音或實體 SC-55。
+- 遊戲資料夾內的 `Start-PM2-Audio.exe` 可選 MIDI A 或原版 PCM，並切換普通／大視窗。只有 31 首背景配樂切換到 MP3；人物語音、原版 PCM 與其他遊戲素材仍保留。
+- MP3 在 `PM2WIN/BgmProfiles/A`，可開啟或複製到其他裝置。每首有 ID3v2.3 專輯、曲號、音源來源與內嵌非官方封面。未有可核實的官方曲名時用「曲目 Gxx」，不冒稱官方原聲帶。
+- 音源由遊戲資料夾定位，不沿用建置機路徑。大視窗調整高 DPI 的舊字格與來源視窗最小化後的重新擷取。測試與限制、來源版本及離線準備見 [v0.1.4-beta 說明](docs/v0.1.4-beta.md)。
 
 ## 執行相容性與升級
 
@@ -73,7 +80,7 @@
 ### 畫面路徑、濾鏡和授權
 
 - 三代沿用 DDrawCompat 0.7.2 與 MIDI 修正。原頂層視窗擷取不到 DirectDraw 內容，放大入口改擷取同程序的 DDrawCompat 呈現視窗。DDrawCompat 的 `DisplayFilter` 用於內部顯示模式與輸出模式尺寸不同時，本機普通窗仍繪製 640×480。大視窗停用舊畫面模式項目，以保留桌面解析度。 [DDrawCompat 設定說明](https://github.com/narzoul/DDrawCompat/wiki/Configuration#displayfilter)
-- 一代使用 GDI DIB，放大入口擷取原生主視窗，並採用個別程序的 DPI 相容層以取得 640×480。二代擷取 WineVDM 的 Win16 遊戲主視窗，使用獨立的 `.winevdm-large`。從 v0.1.3-beta 起，二代直接讀取本機驗證過的遊戲資料，無須建立臨時磁碟代號。一、二代的普通啟動器也可單獨使用。
+- 一代使用 GDI DIB，放大入口擷取原生主視窗，並採用個別程序的 DPI 相容層以取得 640×480。二代擷取 WineVDM 的 Win16 遊戲主視窗，使用獨立的 `.winevdm-large`。二代直接讀取本機驗證過的遊戲資料，無須掛光碟；v0.1.4-beta 的 Win16 路徑備援見本頁前段。一、二代的普通啟動器也可單獨使用。
 - 共用顯示程式使用 Windows 單視窗擷取與 Direct3D 11 讀取畫面。相容 DLL 只在大視窗入口產生的遊戲程序作用，將輸入轉至原遊戲座標。建置時核對來源 SHA-256，普通模式保有自己的相容元件。 [Windows 單視窗擷取參考](https://github.com/robmikh/Win32CaptureSample)
 - 雙三次是預設，繁中字和背景的邊緣較平滑。銳利雙線性是 Themaister 公有領域濾鏡的 CPU 版本，在非整數放大時保留較硬的筆畫，在 3 倍等整數放大時接近最近鄰。 [Sharp Bilinear 原始出處](https://github.com/libretro/glsl-shaders/blob/master/interpolation/shaders/sharp-bilinear.glsl)
 - 選用 CRT 取用 Timothy Lottes 公有領域 CRT-Lottes 的高斯掃描線概念，在此實作輕微掃描線和光暈。它維持原比例、邊界與滑鼠座標，沒有曲面或彩色遮罩。在 720p 主動減輕掃描線，避免不均勻條紋把小字壓暗。 [CRT-Lottes 原始出處](https://github.com/libretro/glsl-shaders/blob/master/crt/shaders/crt-lottes.glsl)

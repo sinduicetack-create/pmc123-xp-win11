@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -38,8 +38,11 @@ internal sealed class LargeWindow : Form
     private IntPtr sourceMenu;
     private DateTime frameTime;
     private bool shown, closing, nativeDialog;
-    private bool movingSource, parked;
+    private bool movingSource, parked, hostMinimized;
     private int dialogMenuState = -1;
+    private readonly Pm2CaptureRecovery pm2Recovery = new Pm2CaptureRecovery();
+    private DateTime pm2RefreshDeadline;
+
 
     [STAThread]
     private static void Main(string[] args)
@@ -240,22 +243,14 @@ internal sealed class LargeWindow : Form
         {
             if (!shown || closing)
                 return;
+            // Shell "minimize all" can deliver Resize inside a synchronous input callback.
+            // Never create or close WinRT capture objects here; Tick handles that after return.
             if (WindowState == FormWindowState.Minimized)
             {
-                parked = true;
-                StopCapture();
-                // Minimizing the legacy source can lose its DirectDraw surface.
-                // Park it past the virtual desktop while its host is minimized.
-                Rectangle desktop = SystemInformation.VirtualScreen;
-                Native.SetWindowPos(game, IntPtr.Zero, desktop.Right + 16, desktop.Bottom + 16, 0, 0, 0x0015);
+                hostMinimized = true;
                 return;
             }
-            if (parked)
-            {
-                parked = false;
-                frameTime = DateTime.UtcNow;
-            }
-            PositionSource();
+            if (!hostMinimized) PositionSource();
         };
         refresh.Tick += Tick;
         Log(String.Format("source outer={0}; client={1}; monitor={2}; work={3}; dpi={4}",
@@ -366,13 +361,52 @@ internal sealed class LargeWindow : Form
             Close();
             return;
         }
-        if (WindowState == FormWindowState.Minimized)
+        // COM cannot make a synchronous outgoing call while the window is handling an
+        // unreplied SendMessage from the shell. Run all capture lifecycle work from the timer.
+        if ((Native.InSendMessageEx(IntPtr.Zero) & 9) == 1)
             return;
         try
         {
+            if (WindowState == FormWindowState.Minimized)
+            {
+                if (shown && !parked)
+                {
+                    parked = true;
+                    StopCapture();
+                    if (!Native.IsIconic(game))
+                    {
+                        Rectangle desktop = SystemInformation.VirtualScreen;
+                        Native.SetWindowPos(game, IntPtr.Zero, desktop.Right + 16, desktop.Bottom + 16, 0, 0, 0x4015);
+                    }
+                    Log("host minimized; capture paused");
+                }
+                return;
+            }
+            if (parked || hostMinimized)
+            {
+                parked = hostMinimized = false;
+                StopCapture();
+                frameTime = DateTime.UtcNow;
+                if (shown && generation == 2) pm2RefreshDeadline = frameTime.AddSeconds(5);
+                if (shown && !Native.IsIconic(game)) PositionSource(true);
+                Log("host restored; restarting capture");
+            }
             UpdateDialogState();
             if (nativeDialog || !Native.IsWindow(game))
                 return;
+            if (generation == 2)
+            {
+                var action = pm2Recovery.Update(DateTime.UtcNow,
+                    Native.IsIconic(game), StopCapture, delegate { return Native.ShowWindowAsync(game, 4); }, Log);
+                if (action == Pm2CaptureRecovery.Action.Waiting)
+                    return;
+                if (action == Pm2CaptureRecovery.Action.Restored)
+                {
+                    frameTime = DateTime.UtcNow;
+                    pm2RefreshDeadline = frameTime.AddSeconds(5);
+                    if (shown) PositionSource(true);
+                }
+            }
             Rectangle client = Native.Client(game);
             if (client.IsEmpty) return;
             if (client.Size != sourceSize)
@@ -398,6 +432,7 @@ internal sealed class LargeWindow : Form
             if (capture.Read((data, pitch) => changed = canvas.UpdateFrame(data, pitch, crop)))
             {
                 frameTime = DateTime.UtcNow;
+                pm2RefreshDeadline = default(DateTime);
                 if (!shown)
                 {
                     if (!Native.SetProp(game, "PMC123.LargeWindow.Canvas", canvas.Handle))
@@ -416,6 +451,9 @@ internal sealed class LargeWindow : Form
             }
             else if (!shown && startup.Elapsed.TotalSeconds > 10)
                 throw new InvalidOperationException("擷取未在時間內收到畫面。");
+            if (generation == 2 && pm2RefreshDeadline != default(DateTime) &&
+                DateTime.UtcNow >= pm2RefreshDeadline)
+                throw new InvalidOperationException("二代大視窗未能重新擷取，改以普通視窗繼續。");
             if (profiling != null && profiling.Elapsed.TotalSeconds >= 5) Profile(dragging);
         }
         catch (Exception error)
@@ -908,6 +946,9 @@ internal static class Native
     [DllImport("user32")] internal static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
     [DllImport("user32")] internal static extern IntPtr GetWindow(IntPtr hwnd, uint command);
     [DllImport("user32")] internal static extern bool ShowWindow(IntPtr hwnd, int command);
+    [DllImport("user32")] internal static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+    [DllImport("user32")] internal static extern bool IsIconic(IntPtr hwnd);
+    [DllImport("user32")] internal static extern uint InSendMessageEx(IntPtr reserved);
     [DllImport("user32")] internal static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32")] internal static extern IntPtr GetForegroundWindow();
     [DllImport("user32")] internal static extern bool SetWindowPos(IntPtr hwnd, IntPtr above, int x, int y, int width, int height, uint flags);

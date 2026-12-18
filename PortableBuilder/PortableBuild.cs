@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -8,14 +8,14 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
-internal static class PortableBuild
+internal static partial class PortableBuild
 {
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(true);
     private const string WineArchive = "otvdm-v0.9.0.zip";
     private const string DrawArchive = "DDrawCompat-v0.7.2.zip";
 
     internal static string Run(string firstIso, string thirdIso, string output, string repairFolder,
-        Action<int, string> progress, Func<string, bool> confirmDiscSwap = null)
+        Action<int, string> progress, Func<string, bool> confirmDiscSwap = null, bool midi = false)
     {
         output = Path.GetFullPath(output).TrimEnd(Path.DirectorySeparatorChar);
         string parent = Path.GetDirectoryName(output);
@@ -113,6 +113,8 @@ internal static class PortableBuild
             Directory.CreateDirectory(Path.Combine(stage, "PM1", "Save"));
             PrepareThirdGame(Path.Combine(stage, "PM3WIN"));
             PortableWindowBuild.Prepare(stage, WriteResource);
+            string audio = Audio(stage,midi,progress);
+            report.AppendLine(audio);
             WriteResource("guide.txt", Path.Combine(stage, "使用說明.txt"));
 
             report.Insert(0, "PMC123 隨身版建置結果" + Environment.NewLine +
@@ -122,7 +124,8 @@ internal static class PortableBuild
             File.WriteAllText(Path.Combine(stage, "build-report.txt"), report.ToString(), Utf8);
             Directory.Move(stage, output);
             progress(100, "完成。已驗證 " + rows.Length + " 個輸出檔案。");
-            return output;
+            progress(100,audio);
+            return output + Environment.NewLine + audio;
         }
         finally
         {
